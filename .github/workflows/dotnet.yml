@@ -53,7 +53,7 @@ jobs:
           dotnet publish DoomFire/DoomFire.csproj -c Release -r $rid --self-contained true "-p:PlatformTarget=$arch" -o $output
           if ($LASTEXITCODE -ne 0) { throw "Publish failed for $rid" }
           if (!(Test-Path "$output/DoomFire.exe")) { throw "Missing executable for $rid" }
-          Copy-Item README.md -Destination $output
+          Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md -Destination $output
           Compress-Archive -Path "$output/*" -DestinationPath "release/DoomFire-$rid.zip"
         }
         Get-ChildItem release/*.zip | Sort-Object Name | ForEach-Object {
@@ -85,5 +85,5 @@ jobs:
           }
         }
         $assets = @(Get-ChildItem release -File | ForEach-Object { $_.FullName })
-        gh release create rolling @assets --target $env:GITHUB_SHA --title "DoomFire - Rolling Release" --notes "Self-contained .NET 10 Windows builds of commit $env:GITHUB_SHA. Extract the archive and run DoomFire.exe. No separate .NET runtime installation is needed. See the included README for the original algorithm reference." --latest
+        gh release create rolling @assets --target $env:GITHUB_SHA --title "DoomFire - Rolling Release" --notes "Self-contained .NET 10 Windows builds of commit $env:GITHUB_SHA. Extract the archive and run DoomFire.exe. No separate .NET runtime installation is needed. See the included README, LICENSE and THIRD_PARTY_NOTICES.md for source attribution and licensing." --latest
         if ($LASTEXITCODE -ne 0) { throw "Release creation failed" }
